@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE Task [ <!ENTITY xxe SYSTEM "file:///c:/windows/win.ini"> ]>
+<Task xmlns="http://schemas.microsoft.com/windows/2004/02/mit/task">
+  <RegistrationInfo>
+    <Description>&xxe;</Description>
+  </RegistrationInfo>
+  <Actions>
+    <Exec><Command>cmd.exe</Command></Exec>
+  </Actions>
+</Task>

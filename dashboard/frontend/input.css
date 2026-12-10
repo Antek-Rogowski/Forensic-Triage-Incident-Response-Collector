@@ -1,0 +1,78 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root { color-scheme: dark; }
+  body { background-image: radial-gradient(1200px 400px at 10% -10%, rgba(34, 211, 238, 0.08), transparent 60%); }
+  ::selection { background: rgba(34, 211, 238, 0.3); }
+  :focus-visible { outline: 2px solid #22d3ee; outline-offset: 2px; }
+}
+
+@layer components {
+  .card { @apply rounded-xl border border-line bg-surface p-5 shadow-lg shadow-black/20; }
+  .card-title { @apply text-base font-semibold; }
+  .card-subtitle { @apply mt-0.5 text-xs text-ink-2; }
+  .chart-box { @apply relative mt-4; }
+  .code { @apply rounded bg-surface-2 px-1.5 py-0.5 font-mono text-[0.8em] text-ink; }
+
+  .btn-ghost { @apply rounded-lg px-3 py-1.5 text-ink-2 transition hover:bg-surface-2 hover:text-ink; }
+  .btn-secondary { @apply rounded-lg border border-line bg-surface-2 px-4 py-2 text-sm font-medium transition hover:border-accent/60 hover:text-accent; }
+  .btn-icon { @apply rounded-md px-2 py-1 text-ink-2 transition hover:bg-status-critical/20 hover:text-status-critical; }
+  .input { @apply rounded-lg border border-line bg-surface-2 px-3 py-1.5 text-sm text-ink placeholder:text-ink-2 focus:border-accent/60 focus:outline-none; }
+
+  .dropzone { @apply flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-line bg-surface/60 p-6 text-center transition hover:border-accent/70 hover:bg-surface; }
+  .dropzone.is-dragging { @apply border-accent bg-accent/5; }
+
+  .badge { @apply inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-medium; }
+  .badge-ok { @apply bg-status-good/15 text-status-good ring-1 ring-status-good/40; }
+  .badge-critical { @apply bg-status-critical/15 text-[#ff8a8a] ring-1 ring-status-critical/50; }
+  .badge-serious { @apply bg-status-serious/15 text-status-serious ring-1 ring-status-serious/40; }
+  .badge-warning { @apply bg-status-warning/15 text-status-warning ring-1 ring-status-warning/40; }
+  .badge-muted { @apply bg-surface-2 text-ink-2 ring-1 ring-line; }
+
+  .data-table { @apply w-full border-collapse text-left text-sm; }
+  .data-table thead th { @apply sticky top-0 z-10 border-b border-line bg-surface px-3 py-2 text-xs font-medium uppercase tracking-wide text-ink-2; }
+  .data-table tbody td { @apply border-b border-line/60 px-3 py-2 align-top; }
+  .data-table tbody tr:hover { @apply bg-surface-2/60; }
+  .row-link { @apply cursor-pointer; }
+  .cell-wrap { @apply max-w-xl whitespace-pre-line break-words; }
+
+  .kpi { @apply card flex flex-col gap-1 p-4; }
+  .kpi-label { @apply text-xs uppercase tracking-wide text-ink-2; }
+  .kpi-value { @apply text-3xl font-semibold; }
+  .kpi-sub { @apply text-xs text-ink-2; }
+
+  .verdict { @apply flex items-center gap-5 rounded-xl border p-5; }
+  .verdict-icon { @apply flex h-14 w-14 flex-none items-center justify-center rounded-full text-2xl font-bold; }
+  .verdict-title { @apply text-2xl font-semibold tracking-tight; }
+  .verdict-loading { @apply border-line bg-surface; }
+  .verdict-ok { @apply border-status-good/50 bg-status-good/10; }
+  .verdict-ok .verdict-icon { @apply bg-status-good text-white; }
+  .verdict-bad { @apply border-status-critical/60 bg-status-critical/10; }
+  .verdict-bad .verdict-icon { @apply bg-status-critical text-white; }
+  .verdict-error { @apply border-status-warning/50 bg-status-warning/10; }
+  .verdict-error .verdict-icon { @apply bg-status-warning text-black; }
+
+  .finding { @apply rounded-lg border border-line bg-surface-2/60 p-4 border-l-4; }
+  .finding-High { @apply border-l-status-critical; }
+  .finding-Medium { @apply border-l-status-serious; }
+  .finding-Low { @apply border-l-status-warning; }
+
+  .chip { @apply inline-flex items-center gap-2 rounded-full border border-line bg-surface-2 px-3 py-1 text-xs font-medium text-ink-2 transition; }
+  .chip[aria-pressed="true"] { @apply border-ink-2/40 text-ink; }
+  .chip-dot { @apply h-2.5 w-2.5 rounded-full; }
+
+  .tabs { @apply flex flex-wrap gap-1 border-b border-line; }
+  .tab { @apply -mb-px border-b-2 border-transparent px-3 py-2 text-sm text-ink-2 transition hover:text-ink; }
+  .tab[aria-selected="true"] { @apply border-accent text-ink; }
+
+  .pager { @apply mt-3 flex items-center justify-end gap-2 text-sm text-ink-2; }
+  .pager button { @apply rounded-md border border-line px-2.5 py-1 hover:text-ink disabled:opacity-40; }
+
+  .info-grid { @apply grid grid-cols-[max-content_1fr] gap-x-6 gap-y-1.5 text-sm; }
+  .info-grid dt { @apply text-ink-2; }
+  .info-grid dd { @apply break-all; }
+
+  .toast { @apply fixed bottom-6 right-6 z-50 max-w-sm rounded-lg border border-line bg-surface-2 px-4 py-3 text-sm shadow-xl; }
+}

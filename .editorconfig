@@ -1,0 +1,22 @@
+root = true
+
+[*]
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+indent_style = space
+indent_size = 4
+
+# Windows PowerShell 5.1 czyta pliki bez BOM jako ANSI - skrypty musza miec BOM
+[*.{ps1,psm1,psd1}]
+charset = utf-8-bom
+
+# Kod C# kompilowany przez Add-Type - tylko ASCII
+[*.cs]
+charset = utf-8
+
+[*.{py,html,js,css,json,yml,yaml,md}]
+charset = utf-8
+
+[*.{html,js,css,json,yml,yaml}]
+indent_size = 2

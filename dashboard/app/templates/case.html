@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+{% block title %}{{ meta.caseId or meta.id }}{% endblock %}
+{% block body_attrs %}data-case-id="{{ meta.id }}"{% endblock %}
+
+{% block content %}
+<!-- Naglowek sprawy -->
+<section class="mb-6 flex flex-wrap items-end gap-4">
+  <div>
+    <a href="/" class="text-sm text-ink-2 hover:text-accent">← All cases</a>
+    <h1 class="mt-1 text-3xl font-semibold tracking-tight">
+      {{ meta.caseId or 'Case' }} <span class="text-ink-2">·</span> <span class="text-accent">{{ meta.host or 'unknown host' }}</span>
+    </h1>
+    <p class="mt-1 text-sm text-ink-2">{{ meta.originalName }} · SHA-256 <code class="code">{{ meta.sha256[:16] }}…</code></p>
+  </div>
+</section>
+
+<!-- Werdykt integralnosci -->
+<section id="verdict" class="verdict verdict-loading mb-6" aria-live="polite">
+  <div class="verdict-icon">…</div>
+  <div><div class="verdict-title">Loading verification…</div></div>
+</section>
+
+<!-- KPI -->
+<section id="kpis" class="mb-6 grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-6"></section>
+
+<!-- Wykresy -->
+<section class="mb-6 grid gap-6 xl:grid-cols-5">
+  <figure class="card xl:col-span-3">
+    <figcaption class="card-title">Recorded events per day, last 30 days before collection</figcaption>
+    <p class="card-subtitle">USB connections, task creation/runs, Prefetch executions and browser visits, by UTC day</p>
+    <div class="chart-box h-72"><canvas id="chart-activity" role="img" aria-label="Stacked bar chart of events per day by source"></canvas></div>
+    <p id="chart-activity-note" class="mt-2 text-xs text-ink-2"></p>
+  </figure>
+  <figure class="card xl:col-span-2">
+    <figcaption class="card-title">Most executed programs (Prefetch run count)</figcaption>
+    <p class="card-subtitle">Top 10 executables by number of runs</p>
+    <div class="chart-box h-72"><canvas id="chart-programs" role="img" aria-label="Bar chart of the most executed programs"></canvas></div>
+  </figure>
+</section>
+
+<!-- Ustalenia -->
+<section class="card mb-6">
+  <div class="flex flex-wrap items-center gap-3">
+    <h2 class="card-title">Findings</h2>
+    <div id="finding-counts" class="flex gap-2"></div>
+    <p class="w-full text-xs text-ink-2">Heuristic scoring to prioritise review - not a malware verdict.</p>
+  </div>
+  <div id="findings" class="mt-4 grid gap-3 lg:grid-cols-2"></div>
+</section>
+
+<!-- Os czasu -->
+<section class="card mb-6">
+  <div class="flex flex-wrap items-center gap-3">
+    <h2 class="card-title">Super-timeline</h2>
+    <span id="timeline-count" class="text-sm text-ink-2"></span>
+  </div>
+  <div class="mt-4 flex flex-wrap items-center gap-2" id="timeline-filters">
+    <div id="source-chips" class="flex flex-wrap gap-2"></div>
+    <label class="ml-auto flex items-center gap-2 text-sm text-ink-2">
+      <input id="only-risky" type="checkbox" class="accent-cyan-400"> flagged only
+    </label>
+    <input id="timeline-from" type="date" class="input w-40" aria-label="From date">
+    <input id="timeline-to" type="date" class="input w-40" aria-label="To date">
+    <input id="timeline-search" type="search" placeholder="Search…" class="input w-56" aria-label="Search timeline">
+  </div>
+  <div class="mt-4 overflow-x-auto">
+    <table class="data-table">
+      <thead><tr><th class="w-48">Time (UTC)</th><th class="w-24">Source</th><th class="w-40">Event</th><th>Subject</th><th>Detail</th></tr></thead>
+      <tbody id="timeline-body"></tbody>
+    </table>
+  </div>
+  <div id="timeline-pager" class="pager"></div>
+</section>
+
+<!-- Tabele artefaktow -->
+<section class="card mb-6">
+  <h2 class="card-title">Artifacts</h2>
+  <div id="artifact-tabs" class="tabs mt-4" role="tablist"></div>
+  <div class="mt-3 flex items-center gap-3">
+    <input id="artifact-search" type="search" placeholder="Filter rows…" class="input w-64" aria-label="Filter artifact rows">
+    <span id="artifact-count" class="text-sm text-ink-2"></span>
+  </div>
+  <div class="mt-3 max-h-[36rem] overflow-auto rounded-lg border border-line">
+    <table class="data-table" id="artifact-table"><thead></thead><tbody></tbody></table>
+  </div>
+  <div id="artifact-pager" class="pager"></div>
+</section>
+
+<!-- Zbieranie i integralnosc -->
+<section class="grid gap-6 lg:grid-cols-2">
+  <div class="card">
+    <h2 class="card-title">Collection</h2>
+    <dl id="case-info" class="info-grid mt-4"></dl>
+    <table class="data-table mt-5">
+      <thead><tr><th>Step</th><th>Status</th><th class="text-right">Records</th><th class="text-right">Time</th><th>Notes</th></tr></thead>
+      <tbody id="steps-body"></tbody>
+    </table>
+  </div>
+  <div class="card">
+    <h2 class="card-title">Integrity details</h2>
+    <dl id="integrity-info" class="info-grid mt-4"></dl>
+    <ul id="integrity-problems" class="mt-4 space-y-1 text-sm"></ul>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', path='vendor/chart.umd.min.js') }}"></script>
+<script src="{{ url_for('static', path='js/case.js') }}"></script>
+{% endblock %}

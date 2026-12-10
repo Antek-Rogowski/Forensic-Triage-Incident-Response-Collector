@@ -1,0 +1,28 @@
+[Device Install Log]
+     OS Version = 10.0.22631
+     Service Pack = 0.0
+     Suite = 0x0100
+     ProductType = 1
+     Architecture = amd64
+
+[BeginLog]
+
+>>>  [Device Install (Hardware initiated) - USB\VID_0781&PID_5567\4C530001234567890123]
+>>>  Section start 2026/01/10 09:15:30.123
+     ump: Creating Install Process: DrvInst.exe 09:15:30.140
+<<<  Section end 2026/01/10 09:15:31.456
+<<<  [Exit status: SUCCESS]
+
+>>>  [Device Install (Hardware initiated) - USBSTOR\Disk&Ven_SanDisk&Prod_Cruzer_Blade&Rev_1.00\4C530001234567890123&0]
+>>>  Section start 2026/01/10 09:15:32.001
+     dvi: {Build Driver List} 09:15:32.020
+<<<  Section end 2026/01/10 09:15:33.500
+<<<  [Exit status: SUCCESS]
+
+>>>  [Device Install (Hardware initiated) - SWD\WPDBUSENUM\_??_USBSTOR#Disk&Ven_Kingston&Prod_DataTraveler_3.0&Rev_PMAP#60A44C3FAE22EEA0797900F7&0#{53f56307-b6bf-11d0-94f2-00a0c91efb8b}]
+>>>  Section start 2026/02/20 18:00:00.000
+<<<  Section end 2026/02/20 18:00:01.000
+
+>>>  [Device Install (Hardware initiated) - USBSTOR\Disk&Ven_SanDisk&Prod_Cruzer_Blade&Rev_1.00\4C530001234567890123&0]
+>>>  Section start 2026/03/15 08:00:00.000
+<<<  Section end 2026/03/15 08:00:01.000

@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block title %}Cases{% endblock %}
+
+{% block content %}
+<section class="mb-8 grid gap-6 lg:grid-cols-3">
+  <div class="lg:col-span-2">
+    <h1 class="text-3xl font-semibold tracking-tight">Evidence packages</h1>
+    <p class="mt-2 max-w-2xl text-ink-2">
+      Upload a package produced by <code class="code">Invoke-ForensicTriage.ps1 -Mode Collect</code>.
+      Each package is verified (CMS signature, SHA-256 of every file, completeness) before its artifacts are analysed.
+    </p>
+    <div class="mt-5 flex flex-wrap gap-3">
+      <button id="scan-inbox" type="button" class="btn-secondary">Scan inbox folder</button>
+      <span class="self-center text-xs text-ink-2">Inbox = <code class="code">./evidence</code> mounted into the container</span>
+    </div>
+  </div>
+
+  <label id="dropzone" for="file-input" class="dropzone">
+    <input id="file-input" type="file" accept=".zip,.sha256" multiple class="sr-only">
+    <svg class="h-10 w-10 text-accent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+      <path d="M12 16V4m0 0-4 4m4-4 4 4M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+    <span class="mt-3 font-medium">Drop a .zip package here</span>
+    <span class="text-xs text-ink-2">optionally together with its .zip.sha256 file</span>
+    <span id="upload-status" class="mt-3 text-sm text-ink-2" aria-live="polite"></span>
+  </label>
+</section>
+
+<section class="card overflow-hidden p-0">
+  <div class="flex items-center justify-between border-b border-line px-5 py-3">
+    <h2 class="font-semibold">Cases <span class="ml-1 text-ink-2">({{ cases|length }})</span></h2>
+  </div>
+  {% if cases %}
+  <div class="overflow-x-auto">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Integrity</th><th>Case</th><th>Host</th><th>Collected (UTC)</th>
+          <th class="text-right">Findings</th><th class="text-right">Size</th><th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for c in cases %}
+        <tr class="row-link" data-href="/cases/{{ c.id }}">
+          <td>
+            {% if c.verdict == 'VERIFIED' %}<span class="badge badge-ok">✔ VERIFIED</span>
+            {% elif c.verdict == 'TAMPERED' %}<span class="badge badge-critical">✖ TAMPERED</span>
+            {% else %}<span class="badge badge-muted">? ERROR</span>{% endif %}
+          </td>
+          <td>
+            <a class="font-medium hover:text-accent" href="/cases/{{ c.id }}">{{ c.caseId or '—' }}</a>
+            {% if c.demo %}<span class="badge badge-muted ml-2">demo</span>{% endif %}
+            <div class="text-xs text-ink-2">{{ c.originalName }}</div>
+          </td>
+          <td>{{ c.host or '—' }}</td>
+          <td class="tabular-nums">{{ (c.collectedUtc or '')[:19]|replace('T', ' ') }}</td>
+          <td class="text-right whitespace-nowrap">
+            {% if c.findings.High %}<span class="badge badge-critical">▲ {{ c.findings.High }} high</span>{% endif %}
+            {% if c.findings.Medium %}<span class="badge badge-serious">■ {{ c.findings.Medium }} med</span>{% endif %}
+            {% if not c.findings.High and not c.findings.Medium %}<span class="text-ink-2">—</span>{% endif %}
+          </td>
+          <td class="text-right tabular-nums text-ink-2">{{ c.sizeBytes|filesizeformat(binary=true) }}</td>
+          <td class="text-right">
+            <button type="button" class="btn-icon js-delete" data-id="{{ c.id }}" data-name="{{ c.caseId or c.originalName }}" aria-label="Delete case {{ c.caseId }}">✕</button>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="px-5 py-14 text-center text-ink-2">
+    <p class="text-lg text-ink">No cases yet</p>
+    <p class="mt-1 text-sm">Upload a package above, or generate a demo one:
+      <code class="code">docker compose --profile tools run --rm toolbox demo</code> and click “Scan inbox folder”.</p>
+  </div>
+  {% endif %}
+</section>
+{% endblock %}
+
+{% block scripts %}<script src="{{ url_for('static', path='js/index.js') }}"></script>{% endblock %}

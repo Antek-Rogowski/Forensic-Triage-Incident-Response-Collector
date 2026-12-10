@@ -1,0 +1,11 @@
+.git
+.github
+.vscode
+evidence
+**/node_modules
+**/__pycache__
+**/.pytest_cache
+dashboard/app/static/css/app.css
+dashboard/app/static/vendor
+*.zip
+*.zip.sha256

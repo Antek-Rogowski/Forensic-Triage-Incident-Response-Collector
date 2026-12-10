@@ -1,0 +1,55 @@
+# Forensic Triage - srodowisko analityczne.
+#
+#   docker compose up -d --build                         -> dashboard na http://localhost:8080
+#   docker compose --profile tools run --rm toolbox demo -> paczka demonstracyjna w ./evidence
+#   docker compose --profile tools run --rm toolbox test -> testy Pester (Linux)
+#   docker compose --profile tools run --rm toolbox verify /evidence/<paczka>.zip
+#
+# Kolektor (zbieranie artefaktow) dziala natywnie na badanym Windowsie - rejestr, WMI
+# i Harmonogram zadan nie sa dostepne z kontenera. Kontenery sluza do analizy i weryfikacji.
+
+name: forensic-triage
+
+services:
+  dashboard:
+    build:
+      context: .
+      dockerfile: dashboard/Dockerfile
+      target: runtime
+    image: forensic-triage-dashboard:1.0.0
+    container_name: forensic-triage-dashboard
+    # Domyslnie tylko localhost - dashboard zawiera dane dowodowe
+    ports:
+      - "127.0.0.1:${FT_DASHBOARD_PORT:-8080}:8000"
+    volumes:
+      - cases:/data
+      - ./evidence:/inbox:ro
+    environment:
+      FT_MAX_UPLOAD_MB: "1024"
+      FT_VERIFY_TIMEOUT_SEC: "600"
+    # System plikow tylko do odczytu; zapisywalne sa wolumen /data oraz tmpfs (pwsh trzyma cache w HOME)
+    read_only: true
+    tmpfs:
+      - /tmp
+      - /home/triage
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    restart: unless-stopped
+
+  toolbox:
+    profiles: ["tools"]
+    build:
+      context: .
+      dockerfile: docker/pwsh.Dockerfile
+    image: forensic-triage-toolbox:1.0.0
+    volumes:
+      - ./evidence:/evidence
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+
+volumes:
+  cases:

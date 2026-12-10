@@ -1,0 +1,25 @@
+# Paczki dowodowe i dane spraw nigdy nie trafiaja do repozytorium
+evidence/
+Triage_*/
+*.zip
+*.zip.sha256
+*.p7s
+*.pfx
+*.cer
+
+# Zbudowane zasoby dashboardu (generowane w obrazie Dockera)
+dashboard/frontend/node_modules/
+dashboard/app/static/css/app.css
+dashboard/app/static/vendor/
+
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+
+# Pester / edytory
+testResults.xml
+coverage.xml
+.vscode/
+*.swp

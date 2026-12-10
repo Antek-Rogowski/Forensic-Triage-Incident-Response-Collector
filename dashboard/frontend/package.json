@@ -1,0 +1,12 @@
+{
+  "name": "forensic-triage-dashboard-assets",
+  "private": true,
+  "description": "Build-time only: Tailwind CSS and the vendored Chart.js bundle (no CDN at runtime - works offline in a lab).",
+  "scripts": {
+    "build": "tailwindcss -i ./input.css -o ../app/static/css/app.css --minify"
+  },
+  "devDependencies": {
+    "chart.js": "4.4.6",
+    "tailwindcss": "3.4.14"
+  }
+}

