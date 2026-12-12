@@ -15,19 +15,23 @@ jobs:
     name: Windows (PS 5.1 + PS 7)
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
-      - name: Install Pester and PSScriptAnalyzer
+      # Install-Module wywolany z pwsh instaluje do C:\Program Files\PowerShell\Modules,
+      # ktorego Windows PowerShell 5.1 nie przeszukuje (ma tam tylko stary Pester 3.4).
+      # Dlatego moduly trafiaja do wspolnego folderu, dopisywanego do PSModulePath w kazdym kroku.
+      - name: Download Pester and PSScriptAnalyzer
         shell: pwsh
         run: |
-          Set-PSRepository PSGallery -InstallationPolicy Trusted
-          # Zakres AllUsers, zeby moduly widzial tez Windows PowerShell 5.1
-          Install-Module Pester -RequiredVersion 5.6.1 -Scope AllUsers -Force -SkipPublisherCheck
-          Install-Module PSScriptAnalyzer -RequiredVersion 1.23.0 -Scope AllUsers -Force
+          $dir = Join-Path $env:RUNNER_TEMP 'psmodules'
+          Save-Module Pester -RequiredVersion 5.6.1 -Path $dir -Repository PSGallery -Force
+          Save-Module PSScriptAnalyzer -RequiredVersion 1.23.0 -Path $dir -Repository PSGallery -Force
+          "PSMODULE_DIR=$dir" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
 
       - name: Lint (PSScriptAnalyzer)
         shell: pwsh
         run: |
+          $env:PSModulePath = "$env:PSMODULE_DIR;$env:PSModulePath"
           $settings = 'collector/PSScriptAnalyzerSettings.psd1'
           $results = @(
             Invoke-ScriptAnalyzer -Path collector/ForensicTriage -Recurse -Settings $settings
@@ -39,6 +43,7 @@ jobs:
       - name: Pester on PowerShell 7
         shell: pwsh
         run: |
+          $env:PSModulePath = "$env:PSMODULE_DIR;$env:PSModulePath"
           Import-Module Pester -RequiredVersion 5.6.1
           $c = New-PesterConfiguration
           $c.Run.Path = 'collector/tests'
@@ -49,6 +54,7 @@ jobs:
       - name: Pester on Windows PowerShell 5.1
         shell: powershell
         run: |
+          $env:PSModulePath = "$env:PSMODULE_DIR;$env:PSModulePath"
           Import-Module Pester -RequiredVersion 5.6.1
           $c = New-PesterConfiguration
           $c.Run.Path = 'collector/tests'
@@ -61,7 +67,12 @@ jobs:
     name: Docker (toolbox + dashboard)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
+
+      # Folder musi powstac przed pierwszym 'docker compose run': inaczej Docker tworzy go jako root,
+      # a kontener (uid 10001) nie moze w nim zapisac paczki demo.
+      - name: Prepare evidence folder
+        run: mkdir -p evidence && chmod 777 evidence
 
       - name: Build toolbox image
         run: docker compose --profile tools build toolbox
@@ -74,7 +85,6 @@ jobs:
 
       - name: Demo package round-trip
         run: |
-          mkdir -p evidence && chmod 777 evidence
           docker compose --profile tools run --rm toolbox demo
           docker compose --profile tools run --rm toolbox verify "/evidence/$(ls evidence | grep -m1 '\.zip$')"
 
