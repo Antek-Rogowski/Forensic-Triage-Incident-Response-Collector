@@ -181,9 +181,9 @@ Invoke-Pester -Path .\collector\tests
 
 | Zestaw | Wynik |
 |---|---|
-| Pester, PowerShell 7 (Windows) | 138 passed, 1 skipped (PSScriptAnalyzer niezainstalowany lokalnie) |
-| Pester, Windows PowerShell 5.1 | 138 passed, 1 skipped |
-| Pester, PowerShell 7 (Linux, toolbox) | 136 passed, 3 NotRun (testy tylko dla Windows) |
+| Pester, PowerShell 7 (Windows) | 141 passed |
+| Pester, Windows PowerShell 5.1 | 141 passed |
+| Pester, PowerShell 7 (Linux, toolbox) | 138 passed, 3 NotRun (testy tylko dla Windows) |
 | PSScriptAnalyzer | 0 ostrzeżeń |
 | pytest (dashboard) | 12 passed |
 

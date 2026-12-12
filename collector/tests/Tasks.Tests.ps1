@@ -98,6 +98,35 @@ Describe 'Ocena ryzyka zadan (Get-TaskRiskRecord)' {
         $record.RiskLevel | Should -Be 'High'
         ($record.RiskReasons -join ' ') | Should -Match 'mshta'
     }
+
+    It 'pozostalosc po usunietym zadaniu Microsoftu (Index=0, bez definicji i XML) nie jest alarmem' {
+        # Taki wpis zostawiaja aktualizacje Windows - na czystym systemie bylo ich 37
+        $record = InModuleScope ForensicTriage {
+            $entry = @{
+                TaskPath = '\Microsoft\Windows\Application Experience\AitAgent'; Xml = $null; XmlModifiedUtc = $null
+                Registry = [pscustomobject]@{ TaskId = '{D}'; Index = 0; HasSecurityDescriptor = $true; HasTaskDefinition = $false; ActionsFromRegistry = $null; CreatedUtc = $null; LastRunUtc = $null; LastSuccessfulRunUtc = $null; RegistryLastWriteUtc = $null }
+            }
+            Get-TaskRiskRecord -Entry $entry -ApiPaths @{}
+        }
+        $record.Source | Should -Be 'RegistryRemnant'
+        $record.RiskLevel | Should -Be 'Info'
+        ($record.RiskReasons -join ' ') | Should -Not -Match 'Index=0|API Harmonogramu'
+    }
+
+    It 'pozostalosc spoza Microsoftu zostaje sladem (Low), a brak SD nadal podnosi ocene' {
+        $records = InModuleScope ForensicTriage {
+            foreach ($sd in @($true, $false)) {
+                $entry = @{
+                    TaskPath = '\Updater'; Xml = $null; XmlModifiedUtc = $null
+                    Registry = [pscustomobject]@{ TaskId = '{E}'; Index = 0; HasSecurityDescriptor = $sd; HasTaskDefinition = $false; ActionsFromRegistry = $null; CreatedUtc = $null; LastRunUtc = $null; LastSuccessfulRunUtc = $null; RegistryLastWriteUtc = $null }
+                }
+                Get-TaskRiskRecord -Entry $entry -ApiPaths @{}
+            }
+        }
+        $records[0].RiskLevel | Should -Be 'Low'
+        $records[1].RiskLevel | Should -Be 'Medium'
+        ($records[1].RiskReasons -join ' ') | Should -Match 'Tarrask'
+    }
 }
 
 Describe 'ConvertFrom-TaskActionBlob' {

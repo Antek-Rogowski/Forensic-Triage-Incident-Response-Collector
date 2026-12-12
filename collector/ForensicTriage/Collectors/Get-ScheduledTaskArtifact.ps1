@@ -249,7 +249,8 @@ function Get-TaskCacheEntry {
                     TaskId               = [string]$id
                     Index                = $index
                     HasSecurityDescriptor = ($null -ne $sd)
-                    RegistryLastWriteUtc = ConvertTo-IsoUtc ([ForensicTriage.Native.RegistryNative]::GetLastWriteTimeUtc($key))
+                    HasTaskDefinition    = $details.Exists
+                    RegistryLastWriteUtc =ConvertTo-IsoUtc ([ForensicTriage.Native.RegistryNative]::GetLastWriteTimeUtc($key))
                     RegisteredPath       = $details.Path
                     ActionsFromRegistry  = $details.Actions
                     CreatedUtc           = $details.CreatedUtc
@@ -282,10 +283,11 @@ function Get-TaskCacheTaskDetail {
     [CmdletBinding()]
     param([Parameter(Mandatory = $true)][string]$TaskId)
 
-    $result = @{ Path = $null; Actions = $null; CreatedUtc = $null; LastRunUtc = $null; LastSuccessfulRunUtc = $null }
+    $result = @{ Exists = $false; Path = $null; Actions = $null; CreatedUtc = $null; LastRunUtc = $null; LastSuccessfulRunUtc = $null }
     try {
         $key = [Microsoft.Win32.Registry]::LocalMachine.OpenSubKey("$script:TaskCacheRoot\Tasks\$TaskId")
         if (-not $key) { return $result }
+        $result.Exists = $true
         $result.Path = [string]$key.GetValue('Path')
 
         $actionsBlob = $key.GetValue('Actions')
@@ -360,9 +362,18 @@ function Get-TaskRiskRecord {
     $score = 0
     $reasons = New-Object System.Collections.Generic.List[string]
 
+    # Pozostalosc: klucz w TaskCache\Tree bez definicji w TaskCache\Tasks i bez pliku XML.
+    # Zostawiaja je np. aktualizacje Windows, ktore usuwaja zadania. Takie zadanie nie moze sie uruchomic,
+    # wiec nie oceniamy go jak ukrytego zadania (Index=0 i brak w API sa tu normalne).
+    $isRemnant = $false
+    if ($reg -and -not $xml -and $reg.PSObject.Properties['HasTaskDefinition']) {
+        $isRemnant = -not $reg.HasTaskDefinition
+    }
+
     $source = 'Xml+Registry'
     if ($xml -and -not $reg) { $source = 'XmlOnly' }
     if ($reg -and -not $xml) { $source = 'RegistryOnly' }
+    if ($isRemnant) { $source = 'RegistryRemnant' }
 
     if ($xml -and $xml.Hidden) {
         if ($isMicrosoft) { $score += 5 } else { $score += 20 }
@@ -373,6 +384,12 @@ function Get-TaskRiskRecord {
             $score += 50
             $reasons.Add('Brak wartosci SD w TaskCache\Tree (technika Tarrask - zadanie niewidoczne w schtasks/GUI)')
         }
+    }
+    if ($isRemnant) {
+        if (-not $isMicrosoft) { $score += 10 }
+        $reasons.Add('Pozostalosc w TaskCache\Tree bez definicji zadania i pliku XML (zadanie nie moze sie uruchomic)')
+    }
+    elseif ($reg) {
         if ($null -ne $reg.Index -and [int]$reg.Index -eq 0) {
             $score += 25
             $reasons.Add('Index=0 w TaskCache\Tree (zadanie ukryte)')
