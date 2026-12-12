@@ -1,6 +1,6 @@
 # Paczki dowodowe i dane spraw nigdy nie trafiaja do repozytorium
-evidence/
-Triage_*/
+/evidence/
+/Triage_*/
 *.zip
 *.zip.sha256
 *.p7s

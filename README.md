@@ -195,7 +195,7 @@ CI (`.github/workflows/ci.yml`) uruchamia testy na `windows-latest` (PS 5.1 i 7)
 
 ```powershell
 .\tools\New-LabArtifacts.ps1        # ukryte zadanie z -EncodedCommand + nieszkodliwa subskrypcja WMI
-.\collector\Invoke-ForensicTriage.ps1 -Mode Collect -CaseId LAB-01   # oczekiwane: oba elementy jako High
+.\collector\Invoke-ForensicTriage.ps1 -Mode Collect -CaseId LAB-01   # oczekiwane: zadanie High (80), konsument WMI Medium (50)
 .\tools\Remove-LabArtifacts.ps1     # sprzątanie
 ```
 

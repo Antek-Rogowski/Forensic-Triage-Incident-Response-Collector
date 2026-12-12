@@ -13,8 +13,10 @@
          __FilterToConsumerBinding laczacy oba elementy.
     Wszystkie nazwy maja prefiks FT-Lab / FT_Lab, a tools/Remove-LabArtifacts.ps1 usuwa dokladnie je.
 
-    Oczekiwany wynik kolektora: zadanie i konsument WMI oznaczone jako High
-    (Hidden, -EncodedCommand, ukryte okno, CommandLineEventConsumer).
+    Oczekiwany wynik kolektora:
+      - zadanie: High, wynik 80 (spoza \Microsoft\ 5 + Hidden 20 + -EncodedCommand 40 + ukryte okno 15),
+      - konsument WMI: Medium, wynik 50 (CommandLineEventConsumer 40 + wyzwalacz na start procesu 10);
+        samo polecenie 'cmd.exe /c echo' jest nieszkodliwe, wiec nie podbija oceny.
 
     Technika Tarrask (usuniecie wartosci SD w TaskCache\Tree) wymaga konta SYSTEM, wiec nie jest
     tu odtwarzana - pokazuje ja paczka demonstracyjna (tools/New-DemoPackage.ps1).
